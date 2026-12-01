@@ -34,6 +34,7 @@ Open [http://localhost:5000](http://localhost:5000) in your browser. The develop
    - **Silence threshold**: audio below this level is considered silent. A higher (less negative) threshold detects quieter audio as silence.
    - **Minimum silence duration**: pauses shorter than this are kept.
    - **Padding**: a small buffer retained around detected pauses to avoid abrupt cuts.
+   - **Precise cuts** (optional): re-encode to H.264/AAC to remove pauses that fall between video keyframes. This is slower and requires FFmpeg with the libx264 encoder. Leave it off for fast stream copy.
 3. Click **Remove Silences**. The app detects quiet intervals, keeps the remaining video segments, and joins them into an MP4.
 4. Review the duration statistics and download the result.
 
@@ -55,7 +56,7 @@ The `uploads/`, `temp/`, and `outputs/` directories are created automatically wh
 ## HTTP routes
 
 - `GET /` — serves the web interface.
-- `POST /upload` — accepts an MP4 and the `threshold`, `min_duration`, and `padding` settings; returns processing statistics and the output filename as JSON.
+- `POST /upload` — accepts an MP4 and the `threshold`, `min_duration`, and `padding` settings (optionally `precise=true` for frame-accurate cuts); returns processing statistics and the output filename as JSON.
 - `GET /download/<filename>` — downloads a processed video.
 - `POST /cleanup/<filename>` — deletes a processed video after it is no longer needed.
 
@@ -63,4 +64,4 @@ The `uploads/`, `temp/`, and `outputs/` directories are created automatically wh
 
 - Input is limited to MP4 files by the interface and upload route.
 - FFmpeg stream copy is attempted for cutting and concatenation; if concatenation fails, the app attempts an H.264/AAC re-encode.
-- There is no automated test suite configured in this repository.
+- With Flask and FFmpeg installed, run the upload regression tests with `python -m unittest discover -s tests -v`.

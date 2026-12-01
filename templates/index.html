@@ -714,6 +714,13 @@
                     <input type="range" id="padding" min="0.0" max="0.5" value="0.1" step="0.05">
                     <span class="setting-desc">Buffer kept around speech to avoid hard cuts.</span>
                 </div>
+                <div class="setting-item">
+                    <label class="setting-header setting-label" for="precise">
+                        Precise cuts
+                        <input type="checkbox" id="precise" aria-describedby="precise-help">
+                    </label>
+                    <span class="setting-desc" id="precise-help">Cut between keyframes by re-encoding the video. This takes longer.</span>
+                </div>
             </div>
         </div>
 
@@ -900,6 +907,7 @@
             formData.append('threshold', thresholdSlider.value);
             formData.append('min_duration', minDurationSlider.value);
             formData.append('padding', paddingSlider.value);
+            if (document.getElementById('precise').checked) formData.append('precise', 'true');
 
             try {
                 // Upload phase

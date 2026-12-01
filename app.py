@@ -3,6 +3,7 @@ import re
 import uuid
 import subprocess
 import shutil
+import tempfile
 import json
 from flask import Flask, request, render_template, send_file, jsonify
 
@@ -165,6 +166,37 @@ def cut_and_concat(input_path, intervals, output_path, job_id):
     shutil.rmtree(temp_dir, ignore_errors=True)
 
 
+def cut_precisely(input_path, intervals, output_path):
+    # Re-encoding allows FFmpeg's accurate input seek to discard frames before
+    # the cut. Keep intermediate audio uncompressed: encoding AAC at every
+    # join would add encoder delay repeatedly.
+    with tempfile.TemporaryDirectory(dir=TEMP_FOLDER) as directory:
+        filenames = []
+        for i, (start, end) in enumerate(intervals):
+            name = f'segment_{i}.mkv'
+            subprocess.run([
+                'ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-i', input_path,
+                '-t', str(end - start), '-map', '0:v:0', '-map', '0:a:0?',
+                '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
+                '-c:a', 'pcm_s16le', os.path.join(directory, name)
+            ], check=True, capture_output=True)
+            filenames.append(name)
+
+        manifest = os.path.join(directory, 'segments.txt')
+        with open(manifest, 'w') as stream:
+            for name in filenames:
+                stream.write(f"file '{name}'\n")
+        try:
+            subprocess.run([
+                'ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', manifest,
+                '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', output_path
+            ], check=True, capture_output=True)
+        except subprocess.CalledProcessError:
+            if os.path.exists(output_path):
+                os.remove(output_path)
+            raise
+
+
 @app.route('/upload', methods=['POST'])
 def upload():
     if 'video' not in request.files:
@@ -203,7 +235,11 @@ def upload():
         # Cut and concatenate
         output_filename = f'{job_id}_output.mp4'
         output_path = os.path.join(OUTPUT_FOLDER, output_filename)
-        cut_and_concat(input_path, intervals, output_path, job_id)
+        if request.form.get('precise') == 'true':
+            # Preserve the existing whole-input fallback for fully silent videos.
+            cut_precisely(input_path, intervals or [(0, original_duration)], output_path)
+        else:
+            cut_and_concat(input_path, intervals, output_path, job_id)
 
         # Get output duration
         output_duration = get_video_duration(output_path)
