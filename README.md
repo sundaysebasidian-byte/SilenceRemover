@@ -110,7 +110,7 @@ curl -F "video=@talk.mp4" -F "threshold=-30" -F "min_duration=0.5" -F "padding=0
 
 ## Contributing
 
-Contributions are welcome. Check the [open issues](https://github.com/DhanushNehru/SilenceRemover/issues), especially those labelled `good first issue`, then fork the repo, make your change on a branch and open a pull request.
+Contributions are welcome. See the [contribution guide](CONTRIBUTING.md) for local testing and pull request steps. Check the [open issues](https://github.com/DhanushNehru/SilenceRemover/issues) for something to work on.
 
 ## License
 

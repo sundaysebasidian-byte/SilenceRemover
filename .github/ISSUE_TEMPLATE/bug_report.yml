@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a reproducible problem with SilenceCut.
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include any silence threshold, minimum duration, or padding settings needed to reproduce the issue.
+      placeholder: Tell us what you uploaded and which actions you took. Share only non-sensitive sample media.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the error message if there is one. Remove any personal information before pasting logs.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your OS, browser (if relevant), Python version, and the first line of ffmpeg -version.
+    validations:
+      required: true
